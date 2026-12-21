@@ -15,7 +15,7 @@ export default async function PaymentsPage() {
   let invoices: Stripe.Invoice[] = [];
   let error = "";
   try {
-    invoices = (await stripe().invoices.list({ limit: 60 })).data;
+    invoices = (await stripe().invoices.list({ limit: 100 })).data;
   } catch (e) {
     error = (e as { type?: string }).type ?? "erreur";
   }
@@ -25,13 +25,15 @@ export default async function PaymentsPage() {
   ]);
   const shopByCustomer = new Map((shops ?? []).map((s) => [s.stripe_customer_id as string, s]));
   const custId = (c: string | Stripe.Customer | Stripe.DeletedCustomer | null) => (typeof c === "string" ? c : c?.id ?? "");
+  // seulement les factures des commerces Ritournel (le compte Stripe sert aussi à d'autres activités)
+  invoices = invoices.filter((i) => shopByCustomer.has(custId(i.customer)));
   const monthStart = new Date(); monthStart.setDate(1); monthStart.setHours(0, 0, 0, 0);
   const paidThisMonth = invoices.filter((i) => i.status === "paid" && i.created * 1000 >= monthStart.getTime()).reduce((t, i) => t + i.amount_paid, 0) / 100;
   const count = (st: string[]) => subs.filter((s) => st.includes(s.status)).length;
 
   return (
     <div className="stack" style={{ gap: 20 }}>
-      <PageHead title="Paiements" sub="Données en direct de votre compte Stripe.">
+      <PageHead title="Paiements" sub="Données en direct de Stripe, limitées aux abonnements Ritournel.">
         <a className="btn" href={stripeDashboard("payments")} target="_blank" rel="noreferrer">Ouvrir Stripe</a>
       </PageHead>
       {(error || subErr) && <p className="banner">Stripe ne répond pas ({error || subErr}). Vérifiez la clé secrète dans Vercel.</p>}

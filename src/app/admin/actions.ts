@@ -5,6 +5,7 @@ import { requireAdmin } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { stripe } from "@/lib/stripe";
 import { audit } from "@/lib/audit";
+import { env } from "@/lib/env";
 import type { FormState } from "@/components/Submit";
 import { keep } from "@/lib/form";
 
@@ -81,14 +82,19 @@ export async function createPromo(_: FormState, form: FormData): Promise<FormSta
   if (!p.success) return { error: p.error.issues[0].message, values };
   const v = p.data;
   try {
+    const price = await stripe().prices.retrieve(env.stripePriceMonthly);
+    const product = typeof price.product === "string" ? price.product : price.product.id;
     const coupon = await stripe().coupons.create({
+      applies_to: { products: [product] }, // valable uniquement sur l'abonnement Ritournel
       percent_off: v.percent, duration: v.duration,
       ...(v.duration === "repeating" ? { duration_in_months: v.months ?? 3 } : {}),
       name: `${v.code} · -${v.percent} %`,
+      metadata: { app: "ritournel" },
     });
     await stripe().promotionCodes.create({
       promotion: { type: "coupon", coupon: coupon.id },
       code: v.code,
+      metadata: { app: "ritournel" },
       ...(v.max ? { max_redemptions: v.max } : {}),
       ...(v.expires ? { expires_at: Math.floor(new Date(`${v.expires}T23:59:59+01:00`).getTime() / 1000) } : {}),
     });

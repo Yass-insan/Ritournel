@@ -2,6 +2,10 @@ import "server-only";
 import type Stripe from "stripe";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { stripe } from "@/lib/stripe";
+import { env } from "@/lib/env";
+
+/** Le compte Stripe peut servir à d'autres activités : on ne garde que ce qui concerne Ritournel. */
+export const isRitournelPrice = (id: string | undefined) => !!id && [env.stripePriceMonthly, env.stripePriceYearly].includes(id);
 
 export const STATUS: Record<string, { label: string; tone: "" | "warn" | "bad" | "mute" }> = {
   none: { label: "Pas activé", tone: "mute" },
@@ -35,13 +39,14 @@ export async function stripeSubscriptions(): Promise<{ subs: Stripe.Subscription
   try {
     const subs: Stripe.Subscription[] = [];
     for await (const s of stripe().subscriptions.list({ status: "all", limit: 100 })) {
+      if (!s.items.data.some((it) => isRitournelPrice(it.price.id))) continue;
       subs.push(s);
       if (subs.length >= 1000) break;
     }
     let mrr = 0;
     for (const s of subs) {
       if (!["active", "past_due"].includes(s.status)) continue;
-      for (const it of s.items.data) {
+      for (const it of s.items.data.filter((x) => isRitournelPrice(x.price.id))) {
         const amt = (it.price.unit_amount ?? 0) * (it.quantity ?? 1) / 100;
         const iv = it.price.recurring?.interval;
         const n = it.price.recurring?.interval_count ?? 1;

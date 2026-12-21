@@ -13,13 +13,14 @@ export default async function PromosPage() {
   let codes: Stripe.PromotionCode[] = [];
   let error = "";
   try {
-    codes = (await stripe().promotionCodes.list({ limit: 100, expand: ["data.promotion.coupon"] })).data;
+    codes = (await stripe().promotionCodes.list({ limit: 100, expand: ["data.promotion.coupon"] })).data
+      .filter((p) => p.metadata?.app === "ritournel");
   } catch (e) {
     error = (e as { type?: string }).type ?? "erreur";
   }
   return (
     <div className="stack" style={{ gap: 20 }}>
-      <PageHead title="Codes promo" sub="Les commerçants saisissent le code sur la page de paiement Stripe.">
+      <PageHead title="Codes promo" sub="Codes créés ici pour Ritournel. Les commerçants les saisissent sur la page de paiement.">
         <a className="btn" href={stripeDashboard("coupons")} target="_blank" rel="noreferrer">Voir dans Stripe</a>
       </PageHead>
       {error && <p className="banner">Stripe ne répond pas ({error}).</p>}
