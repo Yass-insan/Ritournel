@@ -42,7 +42,12 @@ async function createCheckout(
     await db.from("shops").update({ stripe_customer_id: customer }).eq("id", shop.id);
   }
 
-  const firstTime = !shop.trial_ends_at && !shop.stripe_subscription_id;
+  // Premier abonnement : 30 jours offerts, ou la fin du mois offert déjà en cours (Stripe exige au moins 48 h d'avance)
+  const trialEnd = shop.trial_ends_at ? Math.floor(new Date(shop.trial_ends_at).getTime() / 1000) : 0;
+  const trial = shop.stripe_subscription_id ? {}
+    : !shop.trial_ends_at ? { trial_period_days: PLAN_COMMERCE.trialDays }
+    : trialEnd > Date.now() / 1000 + 49 * 3600 ? { trial_end: trialEnd }
+    : {};
   const session = await stripe().checkout.sessions.create({
     mode: "subscription",
     customer,
@@ -51,7 +56,7 @@ async function createCheckout(
     line_items: [{ price: interval === "month" ? env.stripePriceMonthly : env.stripePriceYearly, quantity: 1 }],
     subscription_data: {
       metadata: { shop_id: shop.id },
-      ...(firstTime ? { trial_period_days: PLAN_COMMERCE.trialDays } : {}),
+      ...trial,
     },
     payment_method_collection: "always",
     // TVA automatique : à activer (STRIPE_AUTOMATIC_TAX=true) une fois l'adresse renseignée dans Stripe > Settings > Tax
