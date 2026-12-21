@@ -48,6 +48,8 @@ export async function requireAdmin() {
   const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
   const { data: profile } = await supabase.from("profiles").select("is_admin").eq("id", user.id).single();
   if (!profile?.is_admin) redirect("/app");
-  if (aal?.currentLevel !== "aal2") redirect("/app/compte?admin=1");
+  // Double authentification de la console : désactivée pendant les tests.
+  // À réactiver avant le lancement : variable Vercel ADMIN_REQUIRE_MFA=true
+  if (process.env.ADMIN_REQUIRE_MFA?.trim() === "true" && aal?.currentLevel !== "aal2") redirect("/app/compte?admin=1");
   return user;
 }

@@ -1,14 +1,15 @@
 import type { Metadata } from "next";
 import { Logo } from "@/components/Logo";
 import { requireAdmin } from "@/lib/auth";
-import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { setSuspended } from "./actions";
 
 export const metadata: Metadata = { title: "Administration", robots: { index: false } };
 
 export default async function AdminPage() {
   await requireAdmin();
-  const supabase = await createClient();
+  // lecture avec la clé serveur, après la vérification admin ci-dessus
+  const supabase = createAdminClient();
   const [{ data: shops }, { data: log }] = await Promise.all([
     supabase.from("shops").select("id, name, slug, subscription_status, billing_interval, trial_ends_at, suspended, created_at, cards(count)").order("created_at", { ascending: false }).limit(200),
     supabase.from("audit_log").select("id, action, target, created_at, shop_id").order("created_at", { ascending: false }).limit(40),
