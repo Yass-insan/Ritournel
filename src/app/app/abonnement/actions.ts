@@ -12,6 +12,22 @@ export async function startCheckout(form: FormData) {
   const { shop } = await requireShop({ owner: true });
   const user = await requireUser();
   const interval = form.get("interval") === "month" ? "month" : "year";
+  let url: string;
+  try {
+    url = await createCheckout(shop, user, interval);
+  } catch (e) {
+    const err = e as { type?: string; code?: string; name?: string };
+    console.error("checkout_failed", err.type ?? err.name, err.code ?? "");
+    redirect("/app/abonnement?erreur=paiement");
+  }
+  redirect(url);
+}
+
+async function createCheckout(
+  shop: Awaited<ReturnType<typeof requireShop>>["shop"],
+  user: Awaited<ReturnType<typeof requireUser>>,
+  interval: "month" | "year",
+): Promise<string> {
   const db = createAdminClient();
 
   let customer = shop.stripe_customer_id;
@@ -48,7 +64,7 @@ export async function startCheckout(form: FormData) {
     cancel_url: `${env.appUrl}/app/abonnement`,
   });
   await audit({ shopId: shop.id, userId: user.id, action: "billing.checkout", details: { interval } });
-  redirect(session.url!);
+  return session.url!;
 }
 
 /** Portail Stripe : changer de carte bancaire, télécharger les factures, résilier. */

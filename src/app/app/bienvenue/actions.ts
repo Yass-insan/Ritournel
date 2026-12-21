@@ -7,6 +7,7 @@ import { getCurrentShop, requireUser } from "@/lib/auth";
 import { slugify } from "@/lib/slug";
 import { trade, TRADES } from "@/lib/trades";
 import type { FormState } from "@/components/Submit";
+import { keep } from "@/lib/form";
 
 const schema = z.object({
   name: z.string().trim().min(2, "Le nom du commerce est trop court.").max(80),
@@ -16,10 +17,11 @@ const schema = z.object({
 });
 
 export async function createShop(_: FormState, form: FormData): Promise<FormState> {
+  const values = keep(form, "name", "trade", "address", "interval");
   await requireUser();
   if (await getCurrentShop()) redirect("/app");
   const parsed = schema.safeParse(Object.fromEntries(form));
-  if (!parsed.success) return { error: parsed.error.issues[0].message };
+  if (!parsed.success) return { error: parsed.error.issues[0].message, values };
   const t = trade(parsed.data.trade);
   const supabase = await createClient();
 
@@ -32,9 +34,9 @@ export async function createShop(_: FormState, form: FormData): Promise<FormStat
       p_goal: t.goal, p_reward: t.reward, p_welcome: t.welcome, p_interval: parsed.data.interval,
     });
     if (!error) shopId = data as string;
-    else if (error.code !== "23505") return { error: "Création impossible pour le moment. Réessayez." };
+    else if (error.code !== "23505") return { error: "Création impossible pour le moment. Réessayez.", values };
   }
-  if (!shopId) return { error: "Création impossible pour le moment. Réessayez." };
+  if (!shopId) return { error: "Création impossible pour le moment. Réessayez.", values };
 
   await supabase.from("shops").update({
     address: parsed.data.address, color_bg: t.colors[0], color_fg: t.colors[1], color_accent: t.colors[2],

@@ -12,7 +12,7 @@ export const env = {
   get supabaseUrl() { return req("NEXT_PUBLIC_SUPABASE_URL"); },
   get supabasePublishableKey() { return req("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY"); },
   get supabaseSecretKey() { return req("SUPABASE_SECRET_KEY"); },
-  get appUrl() { return (process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000").replace(/\/$/, ""); },
+  get appUrl() { return (process.env.NEXT_PUBLIC_APP_URL?.replace(/\s+/g, "") || "http://localhost:3000").replace(/\/$/, ""); },
   /** Secret long et aléatoire (32 octets ou plus) qui signe les QR codes des cartes. */
   get qrSecret() { return req("QR_SIGNING_SECRET"); },
   /** Secret long et aléatoire qui signe les sessions de caisse (appareil et employé). */

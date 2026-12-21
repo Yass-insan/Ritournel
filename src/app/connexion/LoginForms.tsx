@@ -22,7 +22,7 @@ export function LoginForms({ next }: { next: string }) {
   return (
     <form action={pwAction} className="stack">
       <input type="hidden" name="next" value={next} />
-      <label className="f">E-mail<input name="email" type="email" autoComplete="email" required /></label>
+      <label className="f">E-mail<input name="email" type="email" autoComplete="email" required defaultValue={pwState?.values?.email} /></label>
       <label className="f">Mot de passe<input name="password" type="password" autoComplete="current-password" required /></label>
       <Feedback state={pwState} />
       <Submit>Se connecter</Submit>

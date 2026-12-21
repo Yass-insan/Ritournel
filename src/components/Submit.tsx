@@ -10,7 +10,7 @@ export function Submit({ children, className = "btn primary block", pendingText 
   );
 }
 
-export type FormState = { error?: string; ok?: string } | undefined;
+export type FormState = { error?: string; ok?: string; values?: Record<string, string> } | undefined;
 
 export function Feedback({ state }: { state: FormState }) {
   if (state?.error) return <p className="err" role="alert">{state.error}</p>;

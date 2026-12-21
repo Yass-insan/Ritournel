@@ -14,7 +14,7 @@ const LABEL: Record<string, [string, string]> = {
 };
 const d = (s: string | null) => (s ? new Date(s).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }) : "");
 
-export default async function BillingPage({ searchParams }: { searchParams: Promise<{ ok?: string; bienvenue?: string }> }) {
+export default async function BillingPage({ searchParams }: { searchParams: Promise<{ ok?: string; bienvenue?: string; erreur?: string }> }) {
   const sp = await searchParams;
   const { shop, role } = await requireShop();
   const [label, tone] = LABEL[shop.subscription_status];
@@ -23,6 +23,7 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
   return (
     <div className="stack" style={{ gap: 22, maxWidth: 760 }}>
       <h2>Abonnement</h2>
+      {sp.erreur && <p className="err" role="alert">Le paiement n&apos;a pas pu s&apos;ouvrir. Réessayez dans un instant ; si cela continue, contactez-nous.</p>}
       {sp.bienvenue && <p className="okmsg">Votre carte est créée. Activez votre mois offert pour que vos clients puissent s&apos;inscrire.</p>}
       {sp.ok && <p className="okmsg">Merci ! Votre abonnement est enregistré. L&apos;activation peut prendre quelques secondes.</p>}
       <div className="card stack">

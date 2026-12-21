@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { stripe } from "@/lib/stripe";
 
 /**
  * État de santé : vérifie que le serveur joint la base. Ne révèle aucun secret,
@@ -19,5 +20,21 @@ export async function GET() {
   } catch (e) {
     db = `exception ${(e as Error).name}`;
   }
-  return NextResponse.json({ db, supabase_host: host, cle_serveur: keyType, variables_manquantes: missing }, { status: db === "ok" ? 200 : 503, headers: { "Cache-Control": "no-store" } });
+  // Stripe : type de clé et accès aux deux prix. Jamais le message d'erreur (il peut contenir un bout de clé).
+  const sk = (process.env.STRIPE_SECRET_KEY ?? "").trim();
+  const stripeKey = /^(sk|rk)_(live|test)_/.test(sk) ? sk.slice(0, 7) : sk.startsWith("pk_") ? "publishable (mauvaise clé)" : sk.startsWith("whsec_") ? "secret webhook (mauvaise clé)" : sk ? "inconnu" : "absente";
+  const prix: Record<string, string> = {};
+  for (const [nom, v] of [["mensuel", "STRIPE_PRICE_COMMERCE_MONTHLY"], ["annuel", "STRIPE_PRICE_COMMERCE_YEARLY"]] as const) {
+    const id = (process.env[v] ?? "").replace(/\s+/g, "");
+    if (!id) { prix[nom] = "absent"; continue; }
+    try {
+      const p = await stripe().prices.retrieve(id);
+      prix[nom] = `${p.active ? "ok" : "inactif"}${p.livemode ? " (live)" : " (test)"}`;
+    } catch (e) {
+      const err = e as { type?: string; code?: string };
+      prix[nom] = `erreur ${err.type ?? "inconnue"}${err.code ? " " + err.code : ""}`;
+    }
+  }
+  const webhook = (process.env.STRIPE_WEBHOOK_SECRET ?? "").trim().startsWith("whsec_") ? "ok" : "format inattendu";
+  return NextResponse.json({ db, stripe: { cle: stripeKey, prix, webhook }, supabase_host: host, cle_serveur: keyType, variables_manquantes: missing }, { status: db === "ok" ? 200 : 503, headers: { "Cache-Control": "no-store" } });
 }

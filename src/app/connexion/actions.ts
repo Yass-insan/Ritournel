@@ -4,6 +4,7 @@ import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { env } from "@/lib/env";
 import type { FormState } from "@/components/Submit";
+import { keep } from "@/lib/form";
 
 const safeNext = (v: FormDataEntryValue | null) => {
   const s = typeof v === "string" ? v : "";
@@ -11,14 +12,15 @@ const safeNext = (v: FormDataEntryValue | null) => {
 };
 
 export async function signIn(_: FormState, form: FormData): Promise<FormState> {
+  const values = keep(form, "email");
   const parsed = z.object({ email: z.email(), password: z.string().min(1) }).safeParse({ email: form.get("email"), password: form.get("password") });
-  if (!parsed.success) return { error: "Indiquez votre e-mail et votre mot de passe." };
+  if (!parsed.success) return { error: "Indiquez votre e-mail et votre mot de passe.", values };
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword(parsed.data);
   if (error) {
-    if (error.code === "email_not_confirmed") return { error: "Confirmez d'abord votre adresse e-mail grâce au lien reçu." };
-    if (error.status === 429) return { error: "Trop de tentatives. Patientez quelques minutes." };
-    return { error: "E-mail ou mot de passe incorrect." };
+    if (error.code === "email_not_confirmed") return { error: "Confirmez d'abord votre adresse e-mail grâce au lien reçu.", values };
+    if (error.status === 429) return { error: "Trop de tentatives. Patientez quelques minutes.", values };
+    return { error: "E-mail ou mot de passe incorrect.", values };
   }
   // double authentification activée : on demande le code avant d'entrer
   const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
