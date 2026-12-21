@@ -136,3 +136,4 @@ table.t tr:hover td { background: var(--raise2); }
   .top nav .btn { padding: 9px 12px; font-size: 14px; white-space: nowrap; }
   .top nav .btn:not(.primary) { display: none; }
 }
+.sitebar { padding: 10px 16px; text-align: center; font-size: 14px; font-weight: 600; background: color-mix(in srgb, var(--warn) 18%, var(--page)); color: var(--fg); border-bottom: 1px solid color-mix(in srgb, var(--warn) 35%, transparent); }

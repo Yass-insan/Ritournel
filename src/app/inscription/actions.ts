@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { env } from "@/lib/env";
 import type { FormState } from "@/components/Submit";
 import { keep } from "@/lib/form";
+import { getSettings } from "@/lib/admin";
 
 const schema = z.object({
   full_name: z.string().trim().min(2, "Indiquez votre nom.").max(80),
@@ -15,6 +16,7 @@ const schema = z.object({
 
 export async function signUp(_: FormState, form: FormData): Promise<FormState> {
   const values = keep(form, "full_name", "email", "cgu");
+  if (!(await getSettings()).signup_open) return { error: "Les inscriptions sont fermées pour le moment.", values };
   const parsed = schema.safeParse(Object.fromEntries(form));
   if (!parsed.success) return { error: parsed.error.issues[0].message, values };
   const supabase = await createClient();
