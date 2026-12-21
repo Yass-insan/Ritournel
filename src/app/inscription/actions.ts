@@ -1,4 +1,5 @@
 "use server";
+import { redirect } from "next/navigation";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { env } from "@/lib/env";
@@ -17,7 +18,7 @@ export async function signUp(_: FormState, form: FormData): Promise<FormState> {
   const parsed = schema.safeParse(Object.fromEntries(form));
   if (!parsed.success) return { error: parsed.error.issues[0].message, values };
   const supabase = await createClient();
-  const { error } = await supabase.auth.signUp({
+  const { data, error } = await supabase.auth.signUp({
     email: parsed.data.email,
     password: parsed.data.password,
     options: { data: { full_name: parsed.data.full_name }, emailRedirectTo: `${env.appUrl}/auth/confirm?next=/app/bienvenue` },
@@ -31,5 +32,7 @@ export async function signUp(_: FormState, form: FormData): Promise<FormState> {
     console.error("signup_failed", error.code, error.status);
     return { error: "Inscription impossible pour le moment. Réessayez.", values };
   }
+  // confirmation d'e-mail désactivée dans Supabase : le compte est ouvert tout de suite
+  if (data.session) redirect("/app/bienvenue");
   return { ok: "C'est presque fini : ouvrez l'e-mail que nous venons de vous envoyer et cliquez sur le lien pour confirmer votre adresse." };
 }
