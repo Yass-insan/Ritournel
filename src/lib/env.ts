@@ -1,8 +1,16 @@
 import "server-only";
 
+/** Nettoie une valeur collée dans Vercel : espaces, retours à la ligne, guillemets, préfixe « NOM= ». */
+export function clean(name: string, raw: string | undefined): string {
+  let v = (raw ?? "").replace(/\s+/g, "");
+  if (v.startsWith(`${name}=`)) v = v.slice(name.length + 1);
+  v = v.replace(/^["'`]+|["'`]+$/g, "");
+  return v;
+}
+
 function req(name: string): string {
   // retire espaces et retours à la ligne collés par erreur dans Vercel
-  const v = process.env[name]?.replace(/\s+/g, "");
+  const v = clean(name, process.env[name]);
   if (!v) throw new Error(`Variable d'environnement manquante : ${name}`);
   return v;
 }

@@ -16,7 +16,16 @@ export default async function Dashboard() {
   const supabase = await createClient();
   const { data } = await supabase.rpc("shop_dashboard", { p_shop: shop.id });
   const s = data as Stats;
-  const max = Math.max(1, ...s.weeks.map((w) => w.visits));
+  // 12 dernières semaines (lundi), y compris celles sans passage, pour un histogramme lisible
+  const byWeek = new Map(s.weeks.map((w) => [String(w.week).slice(0, 10), w.visits]));
+  const now = new Date();
+  const monday = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() - ((now.getUTCDay() + 6) % 7)));
+  const weeks = Array.from({ length: 12 }, (_, i) => {
+    const d = new Date(monday.getTime() - (11 - i) * 7 * 86400000);
+    const key = d.toISOString().slice(0, 10);
+    return { key, label: d.toLocaleDateString("fr-FR", { day: "numeric", month: "short", timeZone: "UTC" }), visits: byWeek.get(key) ?? 0 };
+  });
+  const max = Math.max(1, ...weeks.map((w) => w.visits));
 
   return (
     <div className="stack" style={{ gap: 22 }}>
@@ -45,10 +54,13 @@ export default async function Dashboard() {
         <div className="card stack">
           <h3>Passages par semaine</h3>
           {s.weeks.length ? (
-            <div style={{ display: "flex", alignItems: "flex-end", gap: 6, height: 140 }} role="img" aria-label="Histogramme des passages sur 12 semaines">
-              {s.weeks.map((w) => (
-                <div key={w.week} title={`Semaine du ${new Date(w.week).toLocaleDateString("fr-FR")} : ${w.visits}`} style={{ flex: 1, height: `${(w.visits / max) * 100}%`, minHeight: 4, background: "var(--acc)", borderRadius: "6px 6px 2px 2px" }} />
-              ))}
+            <div className="stack" style={{ gap: 6 }}>
+              <div style={{ display: "flex", alignItems: "flex-end", gap: 6, height: 140 }} role="img" aria-label="Histogramme des passages sur 12 semaines">
+                {weeks.map((w) => (
+                  <div key={w.key} title={`Semaine du ${w.label} : ${w.visits} passage${w.visits > 1 ? "s" : ""}`} style={{ flex: 1, height: `${(w.visits / max) * 100}%`, minHeight: 3, background: w.visits ? "var(--acc)" : "var(--line)", borderRadius: "6px 6px 2px 2px" }} />
+                ))}
+              </div>
+              <div className="row between xs mute"><span>{weeks[0].label}</span><span>Cette semaine : {weeks[11].visits}</span></div>
             </div>
           ) : <p className="mute small">Les premiers passages apparaîtront ici.</p>}
         </div>

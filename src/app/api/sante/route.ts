@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { stripe } from "@/lib/stripe";
+import { clean } from "@/lib/env";
 
 /**
  * État de santé : vérifie que le serveur joint la base. Ne révèle aucun secret,
@@ -21,8 +22,13 @@ export async function GET() {
     db = `exception ${(e as Error).name}`;
   }
   // Stripe : type de clé et accès aux deux prix. Jamais le message d'erreur (il peut contenir un bout de clé).
-  const sk = (process.env.STRIPE_SECRET_KEY ?? "").trim();
-  const stripeKey = /^(sk|rk)_(live|test)_/.test(sk) ? sk.slice(0, 7) : sk.startsWith("pk_") ? "publishable (mauvaise clé)" : sk.startsWith("whsec_") ? "secret webhook (mauvaise clé)" : sk ? "inconnu" : "absente";
+  const sk = clean("STRIPE_SECRET_KEY", process.env.STRIPE_SECRET_KEY);
+  const stripeKey = /^(sk|rk)_(live|test)_/.test(sk) ? sk.slice(0, 7)
+    : sk.startsWith("pk_") ? "publishable (mauvaise clé : il faut la clé secrète sk_live_)"
+    : sk.startsWith("whsec_") ? "secret webhook (mauvaise clé : il faut la clé secrète sk_live_)"
+    : sk.startsWith("price_") || sk.startsWith("prod_") ? "identifiant de prix (mauvaise valeur)"
+    : sk.startsWith("sb_") ? "clé Supabase (mauvaise valeur)"
+    : sk ? `format inconnu (${sk.length} caractères)` : "absente";
   const prix: Record<string, string> = {};
   for (const [nom, v] of [["mensuel", "STRIPE_PRICE_COMMERCE_MONTHLY"], ["annuel", "STRIPE_PRICE_COMMERCE_YEARLY"]] as const) {
     const id = (process.env[v] ?? "").replace(/\s+/g, "");
