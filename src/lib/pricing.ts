@@ -7,10 +7,17 @@ export const PLAN_COMMERCE = {
   trialDays: 30,
   features: [
     "Clients et cartes illimités",
-    "Carte web installable, Apple Wallet et Google Wallet",
+    "Carte dans le téléphone, sans application à installer",
+    "Affiche QR à imprimer pour l'inscription en boutique",
     "Caisse avec QR code anti-fraude",
     "Comptes employés avec code personnel",
-    "Tableau de bord et statistiques",
+    "Tableau de bord : clients fidèles, clients sur le départ",
+    "Fichier clients exportable, conforme RGPD",
+  ],
+  soon: [
+    "Apple Wallet et Google Wallet",
+    "Notifications et relances automatiques",
+    "Copilote IA",
   ],
 } as const;
 
