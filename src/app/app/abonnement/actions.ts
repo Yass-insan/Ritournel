@@ -38,7 +38,8 @@ export async function startCheckout(form: FormData) {
       ...(firstTime ? { trial_period_days: PLAN_COMMERCE.trialDays } : {}),
     },
     payment_method_collection: "always",
-    automatic_tax: { enabled: true },
+    // TVA automatique : à activer (STRIPE_AUTOMATIC_TAX=true) une fois l'adresse renseignée dans Stripe > Settings > Tax
+    automatic_tax: { enabled: process.env.STRIPE_AUTOMATIC_TAX?.trim() === "true" },
     tax_id_collection: { enabled: true },
     billing_address_collection: "required",
     customer_update: { address: "auto", name: "auto" },
