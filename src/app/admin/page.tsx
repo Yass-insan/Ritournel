@@ -35,7 +35,7 @@ export default async function AdminPage() {
                 <td><b>{s.name}</b> <span className="xs mute">/{s.slug}</span></td>
                 <td>{s.suspended ? <span className="tag bad">Suspendu</span> : <span className="tag">{s.subscription_status}</span>}</td>
                 <td>{s.cards[0]?.count ?? 0}</td>
-                <td className="mute">{new Date(s.created_at).toLocaleDateString("fr-FR")}</td>
+                <td className="mute">{new Date(s.created_at).toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })}</td>
                 <td style={{ textAlign: "right" }}>
                   <form action={setSuspended}><input type="hidden" name="id" value={s.id} /><input type="hidden" name="suspended" value={s.suspended ? "0" : "1"} /><button className={`btn ${s.suspended ? "" : "danger"}`}>{s.suspended ? "Réactiver" : "Suspendre"}</button></form>
                 </td>
@@ -46,7 +46,7 @@ export default async function AdminPage() {
       </div>
       <div className="card stack small">
         <h3>Journal des actions sensibles</h3>
-        {(log ?? []).map((l) => <p key={l.id}><span className="mute">{new Date(l.created_at).toLocaleString("fr-FR")}</span> · {l.action} {l.target ? <span className="mute">({l.target.slice(0, 18)})</span> : null}</p>)}
+        {(log ?? []).map((l) => <p key={l.id}><span className="mute">{new Date(l.created_at).toLocaleString("fr-FR", { timeZone: "Europe/Paris" })}</span> · {l.action} {l.target ? <span className="mute">({l.target.slice(0, 18)})</span> : null}</p>)}
       </div>
     </main>
   );

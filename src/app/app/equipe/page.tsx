@@ -23,7 +23,7 @@ export default async function TeamPage() {
       {!!alerts?.length && (
         <div className="card stack" style={{ borderColor: "color-mix(in srgb, var(--warn) 45%, transparent)" }}>
           <h3>Alertes anti-fraude</h3>
-          {alerts.map((a) => <p key={a.id} className="small">⚠ {(a.staff as unknown as { name: string } | null)?.name ?? "Employé"} : {a.message} · {new Date(a.created_at).toLocaleString("fr-FR")}</p>)}
+          {alerts.map((a) => <p key={a.id} className="small">⚠ {(a.staff as unknown as { name: string } | null)?.name ?? "Employé"} : {a.message} · {new Date(a.created_at).toLocaleString("fr-FR", { timeZone: "Europe/Paris" })}</p>)}
         </div>
       )}
       <div className="card stack">
@@ -54,7 +54,7 @@ export default async function TeamPage() {
         <p className="small mute">Enregistrez la tablette ou le téléphone de la boutique : vos employés y ouvriront la caisse sur <b>{process.env.NEXT_PUBLIC_APP_URL?.replace(/^https?:\/\//, "") || ""}/caisse</b> sans accès à votre compte.</p>
         {devices?.map((d) => (
           <div key={d.id} className="row between">
-            <span>{d.name}{here?.deviceId === d.id && <span className="tag" style={{ marginLeft: 8 }}>Cet appareil</span>} <span className="xs mute">{d.last_seen_at ? `· utilisé le ${new Date(d.last_seen_at).toLocaleDateString("fr-FR")}` : ""}</span></span>
+            <span>{d.name}{here?.deviceId === d.id && <span className="tag" style={{ marginLeft: 8 }}>Cet appareil</span>} <span className="xs mute">{d.last_seen_at ? `· utilisé le ${new Date(d.last_seen_at).toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })}` : ""}</span></span>
             {owner && <form action={revokeDevice}><input type="hidden" name="id" value={d.id} /><button className="btn danger">Retirer</button></form>}
           </div>
         ))}

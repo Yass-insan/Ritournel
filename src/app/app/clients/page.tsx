@@ -34,7 +34,7 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
                   <td className="mute">{formatPhone(c.phone) || c.email}</td>
                   <td>{c.cards ? headline(shop, c.cards).value : "–"}</td>
                   <td>{c.cards?.visits ?? 0}</td>
-                  <td className="mute">{c.cards?.last_visit_at ? new Date(c.cards.last_visit_at).toLocaleDateString("fr-FR") : "–"}</td>
+                  <td className="mute">{c.cards?.last_visit_at ? new Date(c.cards.last_visit_at).toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" }) : "–"}</td>
                   <td><span className={`tag ${st.tone}`}>{st.label}</span></td>
                 </tr>
               );

@@ -12,7 +12,7 @@ const LABEL: Record<string, [string, string]> = {
   canceled: ["Résilié", "bad"],
   incomplete: ["Paiement à finaliser", "warn"],
 };
-const d = (s: string | null) => (s ? new Date(s).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }) : "");
+const d = (s: string | null) => (s ? new Date(s).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Paris" }) : "");
 
 export default async function BillingPage({ searchParams }: { searchParams: Promise<{ ok?: string; bienvenue?: string; erreur?: string }> }) {
   const sp = await searchParams;

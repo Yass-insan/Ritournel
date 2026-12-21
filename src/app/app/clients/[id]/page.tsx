@@ -31,8 +31,8 @@ export default async function CustomerPage({ params, searchParams }: { params: P
           <div className="card stack small" style={{ gap: 6 }}>
             <p><b>Téléphone :</b> {formatPhone(c.phone) || "–"}</p>
             <p><b>E-mail :</b> {c.email || "–"}</p>
-            <p><b>Anniversaire :</b> {c.birthday ? new Date(c.birthday).toLocaleDateString("fr-FR", { day: "numeric", month: "long" }) : "–"}</p>
-            <p><b>Inscrit le :</b> {new Date(c.created_at).toLocaleDateString("fr-FR")}</p>
+            <p><b>Anniversaire :</b> {c.birthday ? new Date(c.birthday).toLocaleDateString("fr-FR", { day: "numeric", month: "long", timeZone: "Europe/Paris" }) : "–"}</p>
+            <p><b>Inscrit le :</b> {new Date(c.created_at).toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })}</p>
             <p><b>Total dépensé :</b> {eur(card?.total_spent_cents ?? 0)}</p>
             <p><b>Consentements :</b> SMS {c.consent_sms ? "oui" : "non"} · e-mail {c.consent_email ? "oui" : "non"}</p>
           </div>
@@ -48,7 +48,7 @@ export default async function CustomerPage({ params, searchParams }: { params: P
             {(tx ?? []).map((t) => (
               <div key={t.id} className="row between small">
                 <span>{TX[t.type]}{t.amount_cents ? ` · ${eur(t.amount_cents)}` : ""} <span className="mute">{SRC[t.source] && `(${SRC[t.source]})`} {(t.staff as unknown as { name: string } | null)?.name ?? ""}</span></span>
-                <span className="mute">{new Date(t.created_at).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" })}</span>
+                <span className="mute">{new Date(t.created_at).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short", timeZone: "Europe/Paris" })}</span>
               </div>
             ))}
           </div>
