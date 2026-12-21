@@ -7,7 +7,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
  */
 export async function GET() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
-  const key = process.env.SUPABASE_SECRET_KEY ?? "";
+  const key = (process.env.SUPABASE_SECRET_KEY ?? "").trim();
   const keyType = key.startsWith("sb_secret_") ? "sb_secret" : key.startsWith("sb_publishable_") ? "publishable (mauvaise clé)" : key.startsWith("eyJ") ? "jwt" : key ? "inconnu" : "absente";
   let host = "invalide";
   try { host = new URL(url).host; } catch {}
@@ -15,9 +15,9 @@ export async function GET() {
   let db: string;
   try {
     const { error } = await createAdminClient().from("shops").select("id", { head: true, count: "exact" });
-    db = error ? `erreur : ${error.code ?? ""} ${error.message}` : "ok";
+    db = error ? `erreur ${error.code || "connexion"}` : "ok";
   } catch (e) {
-    db = `exception : ${(e as Error).message}`;
+    db = `exception ${(e as Error).name}`;
   }
   return NextResponse.json({ db, supabase_host: host, cle_serveur: keyType, variables_manquantes: missing }, { status: db === "ok" ? 200 : 503, headers: { "Cache-Control": "no-store" } });
 }

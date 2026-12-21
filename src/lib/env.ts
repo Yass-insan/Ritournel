@@ -1,7 +1,8 @@
 import "server-only";
 
 function req(name: string): string {
-  const v = process.env[name];
+  // retire espaces et retours à la ligne collés par erreur dans Vercel
+  const v = process.env[name]?.replace(/\s+/g, "");
   if (!v) throw new Error(`Variable d'environnement manquante : ${name}`);
   return v;
 }
