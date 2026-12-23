@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { requireShop, requireUser } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { env } from "@/lib/env";
+import { ritournelPortalConfig } from "@/lib/portal";
 import { stripe } from "@/lib/stripe";
 import { PLAN_COMMERCE } from "@/lib/pricing";
 import { audit } from "@/lib/audit";
@@ -76,10 +77,17 @@ async function createCheckout(
 export async function openPortal() {
   const { shop } = await requireShop({ owner: true });
   if (!shop.stripe_customer_id) redirect("/app/abonnement");
-  const session = await stripe().billingPortal.sessions.create({
-    customer: shop.stripe_customer_id,
-    locale: "fr",
-    return_url: `${env.appUrl}/app/abonnement`,
-  });
-  redirect(session.url);
+  let url: string;
+  try {
+    const session = await stripe().billingPortal.sessions.create({
+      customer: shop.stripe_customer_id,
+      configuration: await ritournelPortalConfig(),
+      locale: "fr",
+      return_url: `${env.appUrl}/app/abonnement`,
+    });
+    url = session.url;
+  } catch {
+    redirect("/app/abonnement?erreur=portail");
+  }
+  redirect(url);
 }

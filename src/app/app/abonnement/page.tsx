@@ -23,7 +23,7 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
   return (
     <div className="stack" style={{ gap: 22, maxWidth: 760 }}>
       <h2>Abonnement</h2>
-      {sp.erreur && <p className="err" role="alert">Le paiement n&apos;a pas pu s&apos;ouvrir. Réessayez dans un instant ; si cela continue, contactez-nous.</p>}
+      {sp.erreur === "portail" ? <p className="err" role="alert">La gestion de l&apos;abonnement n&apos;a pas pu s&apos;ouvrir. Réessayez dans un instant ; si cela continue, contactez-nous.</p> : sp.erreur && <p className="err" role="alert">Le paiement n&apos;a pas pu s&apos;ouvrir. Réessayez dans un instant ; si cela continue, contactez-nous.</p>}
       {sp.bienvenue && <p className="okmsg">Votre carte est créée. Activez votre mois offert pour que vos clients puissent s&apos;inscrire.</p>}
       {sp.ok && <p className="okmsg">Merci ! Votre abonnement est enregistré. L&apos;activation peut prendre quelques secondes.</p>}
       <div className="card stack">

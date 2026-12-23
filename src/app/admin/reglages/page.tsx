@@ -4,6 +4,7 @@ import { stripe } from "@/lib/stripe";
 import { env } from "@/lib/env";
 import { SettingsForm } from "../Forms";
 import { PageHead } from "../ui";
+import { portalStatus } from "@/lib/portal";
 
 export const dynamic = "force-dynamic";
 
@@ -19,6 +20,7 @@ export default async function SettingsPage() {
     }
   }
   const mfa = process.env.ADMIN_REQUIRE_MFA?.trim() === "true";
+  const portal = await portalStatus();
   return (
     <div className="stack" style={{ gap: 20 }}>
       <PageHead title="Réglages du site" sub="Ces réglages s'appliquent tout de suite à tout le site." />
@@ -34,6 +36,17 @@ export default async function SettingsPage() {
           <p><b>Double authentification admin :</b> {mfa ? <span className="tag">Obligatoire</span> : <span className="tag warn">Désactivée (tests)</span>}</p>
           {!mfa && <p className="mute">À réactiver avant le lancement : variable Vercel <code>ADMIN_REQUIRE_MFA</code> = <code>true</code>, puis Redeploy.</p>}
           <p><Link className="acc" href="/app/compte">Changer mon mot de passe</Link></p>
+        </div>
+        <div className="card stack small">
+          <h3>Portail client Stripe</h3>
+          {portal.ok ? (
+            <>
+              <p><b>Portail Ritournel :</b> <span className="tag">Actif</span></p>
+              <p><b>Raisons de l&apos;annulation :</b> {portal.reasons ? <span className="tag">Activées</span> : <span className="tag warn">Désactivées</span>}</p>
+              <p className="mute">Les commerçants y changent leur carte bancaire, téléchargent leurs factures et résilient (fin de période payée). La raison choisie apparaît dans Analyses.</p>
+              <p><a className="acc" href={stripeDashboard(`settings/billing/portal/${portal.id}`)} target="_blank" rel="noreferrer">Voir dans Stripe</a></p>
+            </>
+          ) : <p className="err">Portail indisponible ({portal.error}).</p>}
         </div>
       </div>
     </div>
