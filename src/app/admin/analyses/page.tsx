@@ -47,7 +47,8 @@ export default async function AnalysesPage({ searchParams }: { searchParams: Pro
   /* ---------- tunnel de vente ---------- */
   const admins = new Set((profiles ?? []).filter((p) => p.is_admin).map((p) => p.id));
   const views = (path: string) => (stats ?? []).filter((s) => s.path === path).reduce((t, s) => t + s.views, 0);
-  const newShops = (shops ?? []).filter((s) => s.created_at >= since);
+  // les commerces de test créés par un administrateur ne comptent pas dans le tunnel
+  const newShops = (shops ?? []).filter((s) => s.created_at >= since && !admins.has(owners.get(s.id)?.userId ?? ""));
   const trialed = newShops.filter((s) => s.stripe_subscription_id || s.trial_ends_at || s.subscription_status !== "none");
   const paying = newShops.filter((s) => ["active", "past_due", "unpaid"].includes(s.subscription_status));
   const funnel = [
@@ -124,7 +125,7 @@ export default async function AnalysesPage({ searchParams }: { searchParams: Pro
         <div className="stack" style={{ gap: 10 }}>
           {funnel.map((f, i) => (
             <div key={f.label} className="stack" style={{ gap: 4 }}>
-              <div className="row between small"><span><b>{f.label}</b> <span className="xs mute">· {f.hint}</span></span><span><b>{f.n}</b>{i > 0 ? <span className="xs mute"> · {pct(f.n, funnel[i - 1].n)} de l&apos;étape précédente</span> : null}</span></div>
+              <div className="row between small"><span><b>{f.label}</b> <span className="xs mute">· {f.hint}</span></span><span><b>{f.n}</b>{i > 0 && funnel[i - 1].n >= f.n ? <span className="xs mute"> · {pct(f.n, funnel[i - 1].n)} de l&apos;étape précédente</span> : null}</span></div>
               <div style={{ height: 12, borderRadius: 6, background: "var(--line)" }}><div style={{ width: `${Math.max(f.n ? 2 : 0, (f.n / fmax) * 100)}%`, height: "100%", borderRadius: 6, background: "var(--acc)" }} /></div>
             </div>
           ))}
