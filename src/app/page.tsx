@@ -3,6 +3,7 @@ import { Logo } from "@/components/Logo";
 import { qrSvg } from "@/lib/cards";
 import { env } from "@/lib/env";
 import { Composer, HeroPhone, Pricing, Roi } from "@/components/site/Interactive";
+import { Beacon } from "@/components/site/Beacon";
 import "./site.css";
 
 const Soon = () => <span className="soon-tag">Bientôt</span>;
@@ -21,6 +22,7 @@ export default async function Home() {
   const joinQr = await qrSvg(`${env.appUrl}/inscription`);
   return (
     <div className="site">
+      <Beacon path="/" />
       <header className="stop">
         <div className="in">
           <Logo />

@@ -3,7 +3,7 @@ import type Stripe from "stripe";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { stripe } from "@/lib/stripe";
 import { dateFr, euro, stripeDashboard, stripeSubscriptions } from "@/lib/admin";
-import { Kpi, PageHead } from "../ui";
+import { Kpi, PageHead, ExportLink } from "../ui";
 
 export const dynamic = "force-dynamic";
 
@@ -34,7 +34,7 @@ export default async function PaymentsPage() {
   return (
     <div className="stack" style={{ gap: 20 }}>
       <PageHead title="Paiements" sub="Données en direct de Stripe, limitées aux abonnements Ritournel.">
-        <a className="btn" href={stripeDashboard("payments")} target="_blank" rel="noreferrer">Ouvrir Stripe</a>
+        <div className="row" style={{ gap: 8 }}><ExportLink type="paiements" /><a className="btn" href={stripeDashboard("payments")} target="_blank" rel="noreferrer">Ouvrir Stripe</a></div>
       </PageHead>
       {(error || subErr) && <p className="banner">Stripe ne répond pas ({error || subErr}). Vérifiez la clé secrète dans Vercel.</p>}
       <div className="grid4">

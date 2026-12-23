@@ -38,3 +38,8 @@ export function PageHead({ title, sub, children }: { title: string; sub?: string
     </div>
   );
 }
+
+/** Lien de téléchargement d'un export CSV (fichier, pas une page : pas de <Link>). */
+export function ExportLink({ type }: { type: "commerces" | "paiements" | "utilisateurs" }) {
+  return <a className="btn" href={`/admin/export/${type}`} download>Exporter en CSV</a>;
+}

@@ -34,5 +34,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|fonts/|icons/|api/stripe/webhook|api/sante|.*\\.(?:svg|png|jpg|jpeg|gif|webp|woff2)$).*)"],
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|fonts/|icons/|api/stripe/webhook|api/sante|api/v$|.*\\.(?:svg|png|jpg|jpeg|gif|webp|woff2)$).*)"],
 };

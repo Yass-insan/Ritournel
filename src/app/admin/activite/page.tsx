@@ -10,7 +10,7 @@ const LABELS: Record<string, string> = {
   "shop.create": "Commerce créé", "billing.checkout": "Page de paiement ouverte", "customer.delete": "Client supprimé", "customer.export": "Export RGPD d'un client",
   "staff.add": "Employé ajouté", "staff.disable": "Employé désactivé", "staff.enable": "Employé réactivé", "staff.reset_pin": "Code employé changé", "staff.locked": "Employé bloqué (codes faux)", "account.password": "Mot de passe changé", "account.mfa_enabled": "Double authentification activée", "billing.payment_failed": "Paiement échoué", "billing.sync": "Abonnement mis à jour par Stripe", "program.change": "Carte modifiée",
   "device.register": "Caisse enregistrée", "device.revoke": "Caisse retirée", "visit.force": "Passage forcé par le gérant", "reward.redeem": "Récompense offerte",
-  "admin.suspend": "Suspendu par l'admin", "admin.unsuspend": "Réactivé par l'admin", "admin.trial_extend": "Essai prolongé par l'admin", "admin.note": "Note admin",
+  "admin.suspend": "Suspendu par l'admin", "admin.unsuspend": "Réactivé par l'admin", "admin.trial_extend": "Essai prolongé par l'admin", "admin.gift_month": "Mois offert par l'admin", "admin.export": "Export CSV", "admin.note": "Note admin",
   "admin.promo_create": "Code promo créé", "admin.promo_enable": "Code promo réactivé", "admin.promo_disable": "Code promo désactivé", "admin.settings": "Réglages du site modifiés",
   "admin.grant": "Droits admin donnés", "admin.revoke": "Droits admin retirés", "admin.fraud_resolve": "Alerte fraude traitée",
 };

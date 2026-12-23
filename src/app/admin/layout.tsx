@@ -13,6 +13,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       <aside className="side">
         <div style={{ padding: "0 8px 18px" }}><Logo href="/admin" /></div>
         <NavLink href="/admin" exact>Vue d&apos;ensemble</NavLink>
+        <NavLink href="/admin/analyses">Analyses</NavLink>
         <NavLink href="/admin/commerces">Commerces</NavLink>
         <NavLink href="/admin/paiements">Paiements</NavLink>
         <NavLink href="/admin/promos">Codes promo</NavLink>

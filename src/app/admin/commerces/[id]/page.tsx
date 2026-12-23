@@ -8,7 +8,7 @@ import { env } from "@/lib/env";
 import { trade } from "@/lib/trades";
 import { MECHANICS } from "@/lib/program";
 import { resolveFraud, setSuspended } from "../../actions";
-import { NoteForm, TrialForm } from "../../Forms";
+import { GiftForm, NoteForm, TrialForm } from "../../Forms";
 import { Kpi, Status } from "../../ui";
 
 export const dynamic = "force-dynamic";
@@ -81,6 +81,8 @@ export default async function ShopDetail({ params }: { params: Promise<{ id: str
             {shop.stripe_customer_id ? <a className="acc" href={stripeDashboard(`customers/${shop.stripe_customer_id}`)} target="_blank" rel="noreferrer">fiche client</a> : "pas encore de client"}
             {shop.stripe_subscription_id ? <> · <a className="acc" href={stripeDashboard(`subscriptions/${shop.stripe_subscription_id}`)} target="_blank" rel="noreferrer">abonnement</a></> : null}
           </p>
+          <div style={{ marginTop: 6 }}><GiftForm id={shop.id} /></div>
+          <p className="xs mute">En essai : 30 jours de plus. Abonné : le montant d&apos;un mois est déduit de sa prochaine facture.</p>
           <div style={{ marginTop: 6 }}><TrialForm id={shop.id} /></div>
         </div>
       </div>

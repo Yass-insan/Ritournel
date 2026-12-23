@@ -3,7 +3,8 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { ownersByShop } from "@/lib/admin-users";
 import { dateFr, STATUS } from "@/lib/admin";
 import { daysAgoIso } from "@/lib/admin";
-import { PageHead, Status } from "../ui";
+import { PageHead, Status, ExportLink } from "../ui";
+import { GiftForm } from "../Forms";
 
 export const dynamic = "force-dynamic";
 
@@ -33,7 +34,7 @@ export default async function ShopsPage({ searchParams }: { searchParams: Promis
 
   return (
     <div className="stack" style={{ gap: 18 }}>
-      <PageHead title="Commerces" sub={`${list.length} affiché${list.length > 1 ? "s" : ""} sur ${shops?.length ?? 0}`} />
+      <PageHead title="Commerces" sub={`${list.length} affiché${list.length > 1 ? "s" : ""} sur ${shops?.length ?? 0}`}><ExportLink type="commerces" /></PageHead>
       <form className="row" style={{ gap: 10 }}>
         <input name="q" defaultValue={q} placeholder="Nom, adresse, e-mail du gérant…" style={{ maxWidth: 360 }} />
         <select name="statut" defaultValue={statut} style={{ maxWidth: 200 }}>{FILTERS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
@@ -41,7 +42,7 @@ export default async function ShopsPage({ searchParams }: { searchParams: Promis
       </form>
       <div className="card" style={{ padding: 0, overflowX: "auto" }}>
         <table className="t">
-          <thead><tr><th>Commerce</th><th>Gérant</th><th>Statut</th><th>Clients</th><th>Passages 30 j</th><th>Dernier passage</th><th>Inscrit le</th></tr></thead>
+          <thead><tr><th>Commerce</th><th>Gérant</th><th>Statut</th><th>Clients</th><th>Passages 30 j</th><th>Dernier passage</th><th>Inscrit le</th><th /></tr></thead>
           <tbody>
             {list.map((s) => (
               <tr key={s.id}>
@@ -52,9 +53,10 @@ export default async function ShopsPage({ searchParams }: { searchParams: Promis
                 <td>{visits.get(s.id) ?? 0}</td>
                 <td className="mute small">{dateFr(last.get(s.id))}</td>
                 <td className="mute small">{dateFr(s.created_at)}</td>
+                <td style={{ minWidth: 150 }}><GiftForm id={s.id} compact /></td>
               </tr>
             ))}
-            {!list.length && <tr><td colSpan={7} className="mute">Aucun commerce ne correspond.</td></tr>}
+            {!list.length && <tr><td colSpan={8} className="mute">Aucun commerce ne correspond.</td></tr>}
           </tbody>
         </table>
       </div>

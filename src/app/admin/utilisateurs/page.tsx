@@ -4,7 +4,7 @@ import { allUsers } from "@/lib/admin-users";
 import { requireAdmin } from "@/lib/auth";
 import { dateFr } from "@/lib/admin";
 import { setAdmin } from "../actions";
-import { PageHead } from "../ui";
+import { PageHead, ExportLink } from "../ui";
 
 export const dynamic = "force-dynamic";
 
@@ -30,7 +30,7 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
 
   return (
     <div className="stack" style={{ gap: 18 }}>
-      <PageHead title="Utilisateurs" sub={`${users.length} compte${users.length > 1 ? "s" : ""} gérant ou administrateur`} />
+      <PageHead title="Utilisateurs" sub={`${users.length} compte${users.length > 1 ? "s" : ""} gérant ou administrateur`}><ExportLink type="utilisateurs" /></PageHead>
       <form className="row" style={{ gap: 10 }}><input name="q" defaultValue={q} placeholder="E-mail ou nom…" style={{ maxWidth: 360 }} /><button className="btn">Rechercher</button></form>
       <div className="card" style={{ padding: 0, overflowX: "auto" }}>
         <table className="t">

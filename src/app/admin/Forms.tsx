@@ -1,7 +1,7 @@
 "use client";
 import { useActionState } from "react";
 import { Feedback, Submit } from "@/components/Submit";
-import { createPromo, extendTrial, saveNote, saveSettings } from "./actions";
+import { createPromo, extendTrial, giftMonth, saveNote, saveSettings } from "./actions";
 
 export function TrialForm({ id }: { id: string }) {
   const [state, action] = useActionState(extendTrial, undefined);
@@ -65,6 +65,17 @@ export function SettingsForm({ message, signupOpen }: { message: string; signupO
       <label className="check"><input type="checkbox" name="signup_open" defaultChecked={signupOpen} /> <span>Les nouveaux commerçants peuvent créer un compte</span></label>
       <Feedback state={state} />
       <Submit className="btn primary">Enregistrer et appliquer</Submit>
+    </form>
+  );
+}
+
+export function GiftForm({ id, compact }: { id: string; compact?: boolean }) {
+  const [state, action] = useActionState(giftMonth, undefined);
+  return (
+    <form action={action} className="stack" style={{ gap: 6 }}>
+      <input type="hidden" name="id" value={id} />
+      <Submit className={compact ? "btn" : "btn primary"}>🎁 Offrir un mois</Submit>
+      {compact ? (state?.ok || state?.error ? <span className={`xs ${state.error ? "err" : "okmsg"}`}>{state.error ?? state.ok}</span> : null) : <Feedback state={state} />}
     </form>
   );
 }

@@ -4,6 +4,7 @@ import { Logo } from "@/components/Logo";
 import { PLAN_COMMERCE, price } from "@/lib/pricing";
 import { SignUpForm } from "./SignUpForm";
 import { getSettings } from "@/lib/admin";
+import { Beacon } from "@/components/site/Beacon";
 
 export const dynamic = "force-dynamic";
 
@@ -13,6 +14,7 @@ export default async function SignUpPage() {
   const { signup_open } = await getSettings();
   return (
     <main className="narrow stack" style={{ paddingTop: 48, gap: 22 }}>
+      <Beacon path="/inscription" />
       <Logo />
       <div className="stack" style={{ gap: 8 }}>
         <h2>Votre carte de fidélité, en 2 minutes.</h2>
