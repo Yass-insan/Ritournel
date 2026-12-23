@@ -27,14 +27,14 @@ async function shopsCsv() {
   const db = createAdminClient();
   const [{ data: shops }, { data: customers }, { data: tx }, owners] = await Promise.all([
     db.from("shops").select("id, name, slug, trade, address, subscription_status, billing_interval, suspended, trial_ends_at, current_period_end, cancel_at_period_end, stripe_customer_id, created_at").order("created_at", { ascending: false }).limit(5000),
-    db.from("customers").select("shop_id").limit(200000),
+    db.from("cards").select("shop_id").limit(200000),
     db.from("transactions").select("shop_id").eq("type", "visit").gte("created_at", daysAgoIso(30)).limit(200000),
     ownersByShop(),
   ]);
   const count = (list: { shop_id: string }[] | null) => { const m = new Map<string, number>(); for (const r of list ?? []) m.set(r.shop_id, (m.get(r.shop_id) ?? 0) + 1); return m; };
   const cc = count(customers), vc = count(tx);
   return csv(
-    ["Commerce", "Adresse de la carte", "Métier", "Adresse", "E-mail du gérant", "Statut", "Suspendu", "Formule", "Fin d'essai", "Prochaine échéance", "Résiliation demandée", "Clients", "Passages 30 j", "Client Stripe", "Inscrit le", "Identifiant"],
+    ["Commerce", "Adresse de la carte", "Métier", "Adresse", "E-mail du gérant", "Statut", "Suspendu", "Formule", "Fin d'essai", "Prochaine échéance", "Résiliation demandée", "Cartes distribuées", "Passages 30 j", "Client Stripe", "Inscrit le", "Identifiant"],
     (shops ?? []).map((s) => [s.name, `/c/${s.slug}`, s.trade, s.address, owners.get(s.id)?.email, STATUS[s.subscription_status]?.label ?? s.subscription_status, s.suspended,
       s.billing_interval === "month" ? "Mensuelle" : "Annuelle", d(s.trial_ends_at), d(s.current_period_end), s.cancel_at_period_end, cc.get(s.id) ?? 0, vc.get(s.id) ?? 0, s.stripe_customer_id, d(s.created_at), s.id]),
   );

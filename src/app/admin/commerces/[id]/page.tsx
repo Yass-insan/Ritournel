@@ -20,9 +20,10 @@ export default async function ShopDetail({ params }: { params: Promise<{ id: str
   if (!/^[0-9a-f-]{36}$/.test(id)) notFound();
   const db = createAdminClient();
   const since30 = daysAgoIso(30);
-  const [{ data: shop }, custRes, visitsAll, visits30, rewards, { data: tx }, { data: staff }, { data: devices }, { data: frauds }, { data: log }, { data: note }, owners] = await Promise.all([
+  const [{ data: shop }, custRes, cards30, visitsAll, visits30, rewards, { data: tx }, { data: staff }, { data: devices }, { data: frauds }, { data: log }, { data: note }, owners] = await Promise.all([
     db.from("shops").select("*").eq("id", id).maybeSingle(),
-    db.from("customers").select("id", { count: "exact", head: true }).eq("shop_id", id),
+    db.from("cards").select("id", { count: "exact", head: true }).eq("shop_id", id),
+    db.from("cards").select("id", { count: "exact", head: true }).eq("shop_id", id).gte("created_at", since30),
     db.from("transactions").select("id", { count: "exact", head: true }).eq("shop_id", id).eq("type", "visit"),
     db.from("transactions").select("amount_cents", { count: "exact" }).eq("shop_id", id).eq("type", "visit").gte("created_at", since30).limit(50000),
     db.from("transactions").select("id", { count: "exact", head: true }).eq("shop_id", id).eq("type", "reward"),
@@ -55,7 +56,7 @@ export default async function ShopDetail({ params }: { params: Promise<{ id: str
       </div>
 
       <div className="grid4">
-        <Kpi label="Clients" value={custRes.count ?? 0} />
+        <Kpi label="Cartes de fidélité distribuées" value={custRes.count ?? 0} sub={`+${cards30.count ?? 0} ces 30 jours`} accent />
         <Kpi label="Passages (30 jours)" value={visits30.count ?? 0} sub={`${visitsAll.count ?? 0} au total`} />
         <Kpi label="Récompenses offertes" value={rewards.count ?? 0} />
         <Kpi label="Achats saisis en caisse (30 jours)" value={euro(revenue / 100)} />

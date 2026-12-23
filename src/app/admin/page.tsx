@@ -14,8 +14,8 @@ export default async function AdminHome() {
   const since30 = daysAgoIso(30);
   const [shopsRes, custTotal, cust30, txRes, fraudRes, stripeRes] = await Promise.all([
     db.from("shops").select("id, name, slug, subscription_status, suspended, trial_ends_at, created_at").order("created_at", { ascending: false }).limit(2000),
-    db.from("customers").select("id", { count: "exact", head: true }),
-    db.from("customers").select("id", { count: "exact", head: true }).gte("created_at", since30),
+    db.from("cards").select("id", { count: "exact", head: true }),
+    db.from("cards").select("id", { count: "exact", head: true }).gte("created_at", since30),
     db.from("transactions").select("type, created_at").in("type", ["visit", "reward"]).gte("created_at", since84).limit(50000),
     db.from("fraud_alerts").select("id", { count: "exact", head: true }).eq("resolved", false),
     stripeSubscriptions(),
@@ -44,7 +44,7 @@ export default async function AdminHome() {
       </div>
       <div className="grid4">
         <Kpi label="Commerces inscrits" value={shops.length} sub={`+${new30} ces 30 jours · ${inactive.length} non activés · ${suspended.length} suspendus`} />
-        <Kpi label="Clients finaux" value={custTotal.count ?? 0} sub={`+${cust30.count ?? 0} ces 30 jours`} />
+        <Kpi label="Cartes de fidélité distribuées" value={custTotal.count ?? 0} sub={`+${cust30.count ?? 0} ces 30 jours`} />
         <Kpi label="Passages (30 jours)" value={visits30} sub={`${rewards30} récompenses offertes`} />
         <Kpi label="Alertes fraude ouvertes" value={fraudRes.count ?? 0} sub={<Link href="/admin/activite" className="acc">Voir</Link>} />
       </div>

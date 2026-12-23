@@ -37,7 +37,7 @@ export default async function AnalysesPage({ searchParams }: { searchParams: Pro
     db.from("shop_members").select("user_id"),
     db.from("shops").select("id, name, slug, subscription_status, stripe_customer_id, stripe_subscription_id, trial_ends_at, suspended, created_at").order("created_at", { ascending: false }).limit(5000),
     db.from("site_stats").select("path, views").gte("day", sinceDay),
-    db.from("customers").select("shop_id, created_at").limit(200000),
+    db.from("cards").select("shop_id, created_at").limit(200000),
     db.from("transactions").select("shop_id, type").in("type", ["visit", "reward"]).gte("created_at", since30).limit(200000),
     db.from("audit_log").select("shop_id").eq("action", "program.change").limit(50000),
     ownersByShop(),
@@ -172,7 +172,7 @@ export default async function AnalysesPage({ searchParams }: { searchParams: Pro
       <div className="card" style={{ padding: 0, overflowX: "auto" }}>
         <div style={{ padding: "16px 16px 0" }}><h3>Commerces les plus actifs · 30 derniers jours</h3></div>
         <table className="t">
-          <thead><tr><th>#</th><th>Commerce</th><th>Statut</th><th>Passages</th><th>Nouveaux clients</th><th>Récompenses</th><th>Clients au total</th></tr></thead>
+          <thead><tr><th>#</th><th>Commerce</th><th>Statut</th><th>Passages</th><th>Nouvelles cartes</th><th>Récompenses</th><th>Cartes au total</th></tr></thead>
           <tbody>
             {ranking.map((s, i) => (
               <tr key={s.id}><td>{i + 1}</td><td><Link className="acc" href={`/admin/commerces/${s.id}`}><b>{s.name}</b></Link></td><td><Status status={s.subscription_status} /></td><td><b>{s.v}</b></td><td>{s.nc}</td><td>{s.r}</td><td>{s.c}</td></tr>
