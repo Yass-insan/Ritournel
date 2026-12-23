@@ -47,8 +47,9 @@ export default async function AnalysesPage({ searchParams }: { searchParams: Pro
   /* ---------- tunnel de vente ---------- */
   const admins = new Set((profiles ?? []).filter((p) => p.is_admin).map((p) => p.id));
   const views = (path: string) => (stats ?? []).filter((s) => s.path === path).reduce((t, s) => t + s.views, 0);
-  // les commerces de test créés par un administrateur ne comptent pas dans le tunnel
-  const newShops = (shops ?? []).filter((s) => s.created_at >= since && !admins.has(owners.get(s.id)?.userId ?? ""));
+  // les commerces de test (créés par un administrateur, ou dont le compte a été supprimé) ne comptent pas dans le tunnel
+  const realShop = (id: string) => { const o = owners.get(id); return !!o && !admins.has(o.userId); };
+  const newShops = (shops ?? []).filter((s) => s.created_at >= since && realShop(s.id));
   const trialed = newShops.filter((s) => s.stripe_subscription_id || s.trial_ends_at || s.subscription_status !== "none");
   const paying = newShops.filter((s) => ["active", "past_due", "unpaid"].includes(s.subscription_status));
   const funnel = [
